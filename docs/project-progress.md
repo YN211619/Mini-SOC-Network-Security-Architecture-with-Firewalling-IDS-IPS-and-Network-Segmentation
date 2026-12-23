@@ -200,7 +200,7 @@ The target version for this project is Suricata 8.0.9, subject to package and ar
 - [x] Existing custom ICMP rule identified.
 - [x] Disk and log storage reviewed.
 - [x] RAM and swap usage reviewed.
-- [ ] Back up existing configuration and rules.
+- [x] Back up existing configuration and rules.
 - [ ] Optimize HOME_NET for the lab networks.
 - [ ] Configure LAN and DMZ monitoring.
 - [ ] Review resource utilization.
