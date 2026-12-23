@@ -205,3 +205,45 @@ Memory availability improved sufficiently to continue with the controlled upgrad
 The existing swap usage remains documented and will be monitored during the upgrade.
 
 No swap reset or log deletion was performed.
+
+## 10. OISF Stable Repository Configuration
+
+**Date:** December 24, 2026
+
+The official OISF stable PPA was successfully added to the Ubuntu Gateway.
+
+Repository:
+
+`https://ppa.launchpadcontent.net/oisf/suricata-stable/ubuntu`
+
+Distribution: Ubuntu Noble 24.04  
+Architecture: ARM64
+
+### APT Package Verification
+
+Observed installed version:
+
+`1:7.0.3-1build3`
+
+Observed candidate version:
+
+`1:8.0.9-0ubuntu0`
+
+Candidate source:
+
+`oisf/suricata-stable / noble / main / arm64`
+
+APT package priority: 500.
+
+### Upgrade Status
+
+- [x] OISF stable PPA added.
+- [x] Package indexes updated.
+- [x] Suricata 8.0.9 candidate identified.
+- [x] ARM64 package availability confirmed.
+- [ ] APT upgrade simulation reviewed.
+- [ ] Suricata upgraded.
+- [ ] New version verified.
+- [ ] Configuration and service validated.
+
+**Current status:** Suricata 8.0.9 is available as an upgrade candidate. The installed version remains 7.0.3.
