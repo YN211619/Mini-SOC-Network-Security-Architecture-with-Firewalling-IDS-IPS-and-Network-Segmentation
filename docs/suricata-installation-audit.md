@@ -94,7 +94,7 @@ The OISF provides Ubuntu 24.04 packages for ARM64 through its stable PPA.
 - [ ] Inspect current HOME_NET and EXTERNAL_NET settings.
 - [ ] Identify currently monitored interfaces.
 - [ ] Inspect custom local rules.
-- [ ] Back up configuration and rule files.
+- [x] Back up configuration and rule files.
 - [ ] Review disk and memory availability.
 - [ ] Upgrade to a supported Suricata release.
 - [ ] Validate the upgraded configuration and service.
@@ -165,7 +165,7 @@ The high swap utilization requires additional resource inspection before upgradi
 - [x] Custom local detection rule inspected.
 - [x] Disk usage reviewed.
 - [x] Memory and swap usage reviewed.
-- [ ] Back up configuration and rule files.
+- [x] Back up configuration and rule files.
 - [ ] Review full AF_PACKET configuration.
 - [ ] Review active rule files.
 - [ ] Review memory-consuming processes.
