@@ -174,3 +174,20 @@ Suricata 7.0.x reached end of life on July 7, 2026.
 The target version for this project is Suricata 8.0.9, subject to package and architecture verification.
 
 **Current status:** Existing installation under audit. No upgrade or configuration changes have been performed.
+
+## 10. Suricata Installation Audit
+
+- [x] Existing Suricata 7.0.3 installation identified.
+- [x] Ubuntu Noble ARM64 package origin confirmed.
+- [x] systemd service found active and enabled.
+- [x] Existing configuration successfully validated.
+- [x] AF_PACKET support confirmed.
+- [x] NFQUEUE support confirmed.
+- [x] Existing rules and log files identified.
+- [ ] Inspect monitored interfaces and network variables.
+- [ ] Back up existing configuration and rules.
+- [ ] Review memory and disk availability.
+- [ ] Upgrade to Suricata 8.0.9.
+- [ ] Validate IDS/IPS operation after upgrade.
+
+**Current phase:** Suricata audit and upgrade preparation.
