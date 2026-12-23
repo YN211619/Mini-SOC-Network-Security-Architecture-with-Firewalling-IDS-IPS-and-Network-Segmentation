@@ -247,3 +247,37 @@ APT package priority: 500.
 - [ ] Configuration and service validated.
 
 **Current status:** Suricata 8.0.9 is available as an upgrade candidate. The installed version remains 7.0.3.
+
+## 11. Resolution of the Package Ownership Conflict
+
+**Date:** December 24, 2026
+
+The package conflict involving `/usr/bin/suricata-update` was resolved.
+
+### Actions Performed
+
+1. Identified the standalone Ubuntu package `suricata-update` version 1.3.0-2 as the owner of `/usr/bin/suricata-update`.
+2. Removed only the conflicting standalone package.
+3. Confirmed that the existing Suricata installation remained at version 7.0.3.
+4. Confirmed that `/var/lib/suricata/rules` was retained because it contained existing files.
+5. Completed the configuration of the `liblua5.1-0` dependency.
+6. Executed `apt-get --fix-broken install`.
+
+### Current State
+
+- Existing Suricata version: 7.0.3
+- Standalone `suricata-update` package: removed
+- Existing rules directory: preserved
+- Existing configuration backup: preserved
+- Suricata 8.0.9: not yet installed
+
+### Next Actions
+
+- [x] Identify the conflicting package.
+- [x] Remove the standalone conflicting package.
+- [x] Preserve the existing rules directory.
+- [x] Complete the pending Lua dependency configuration.
+- [ ] Verify package manager consistency.
+- [ ] Repeat the targeted APT installation simulation.
+- [ ] Install Suricata 8.0.9.
+- [ ] Verify Suricata and suricata-update.
