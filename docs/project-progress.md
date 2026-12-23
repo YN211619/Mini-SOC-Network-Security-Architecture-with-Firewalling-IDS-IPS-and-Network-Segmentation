@@ -185,8 +185,8 @@ The target version for this project is Suricata 8.0.9, subject to package and ar
 - [x] NFQUEUE support confirmed.
 - [x] Existing rules and log files identified.
 - [ ] Inspect monitored interfaces and network variables.
-- [ ] Back up existing configuration and rules.
-- [ ] Review memory and disk availability.
+- [x] Back up existing configuration and rules.
+- [x] Review memory and disk availability.
 - [ ] Upgrade to Suricata 8.0.9.
 - [ ] Validate IDS/IPS operation after upgrade.
 
@@ -203,7 +203,7 @@ The target version for this project is Suricata 8.0.9, subject to package and ar
 - [x] Back up existing configuration and rules.
 - [ ] Optimize HOME_NET for the lab networks.
 - [ ] Configure LAN and DMZ monitoring.
-- [ ] Review resource utilization.
+- [x] Review resource utilization.
 - [ ] Upgrade to Suricata 8.0.9.
 
 **Current status:** Upgrade preparation and configuration review.
