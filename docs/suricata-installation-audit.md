@@ -100,3 +100,73 @@ The OISF provides Ubuntu 24.04 packages for ARM64 through its stable PPA.
 - [ ] Validate the upgraded configuration and service.
 
 **Current status:** Existing Suricata installation audited. Upgrade preparation in progress.
+
+## 8. Detailed Configuration and Resource Audit
+
+**Audit date:** December 23, 2026
+
+### Network Configuration
+
+Existing variables:
+
+```yaml
+HOME_NET: "[192.168.0.0/16,10.0.0.0/8,172.16.0.0/12]"
+EXTERNAL_NET: "!$HOME_NET"
+```
+
+The existing HOME_NET definition includes broad private address ranges.
+
+The Mini-SOC network-specific configuration should use:
+
+- LAN: 10.10.10.0/24
+- DMZ: 10.10.20.0/24
+
+The WAN network (192.168.64.0/24) will remain outside HOME_NET.
+
+### Packet Capture Configuration
+
+The existing AF_PACKET configuration identifies:
+
+- enp0s1: WAN interface
+
+The LAN and DMZ interfaces are not yet configured in the inspected AF_PACKET section.
+
+### Custom Detection Rule
+
+The existing local rule file contains:
+
+```text
+alert icmp any any -> any any (msg:"IDS-TEST: ICMP Ping erkannt"; sid:1000001; rev:1;)
+```
+
+This is a broad ICMP test rule and will be reviewed for the Mini-SOC environment.
+
+### Resource and Storage Assessment
+
+| Resource | Observed Value |
+|---|---:|
+| Root filesystem size | 30 GB |
+| Used disk space | 18 GB |
+| Available disk space | 11 GB |
+| Root filesystem utilization | 62% |
+| Suricata logs | 2.2 GB |
+| Suricata rules | 43 MB |
+| Available RAM | 985 MiB |
+| Swap usage | Approximately 2 GB of 2 GB |
+
+The existing logs and archives must be preserved.
+
+The high swap utilization requires additional resource inspection before upgrading.
+
+### Upgrade Preparation
+
+- [x] Existing HOME_NET and EXTERNAL_NET inspected.
+- [x] Existing AF_PACKET interface identified.
+- [x] Custom local detection rule inspected.
+- [x] Disk usage reviewed.
+- [x] Memory and swap usage reviewed.
+- [ ] Back up configuration and rule files.
+- [ ] Review full AF_PACKET configuration.
+- [ ] Review active rule files.
+- [ ] Review memory-consuming processes.
+- [ ] Upgrade to Suricata 8.0.9.
