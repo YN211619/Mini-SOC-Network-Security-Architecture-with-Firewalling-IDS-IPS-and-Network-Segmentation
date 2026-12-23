@@ -135,3 +135,16 @@ These counters are cumulative and are not, by themselves, proof that all dropped
 **IDS/IPS:** Not yet implemented.
 
 **Project phase:** Firewall validation and preparation for IDS/IPS deployment.
+
+## 8. Firewall Segmentation Validation
+
+- [x] SSH service availability verified on the Ubuntu Server.
+- [x] SSH connection attempt from Kali to the DMZ server tested.
+- [x] Connection timeout observed on TCP port 22.
+- [x] nftables final DROP counter increased from 7 to 10 during the test interval.
+- [x] Outbound IPv4 HTTPS connectivity verified.
+- [x] NAT masquerading rule verified.
+
+**Assessment:** The SSH restriction test is consistent with the intended LAN-to-DMZ firewall policy. The cumulative firewall counters do not independently identify each dropped packet.
+
+**Next phase:** Suricata IDS/IPS deployment and validation.
