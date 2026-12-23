@@ -148,3 +148,29 @@ These counters are cumulative and are not, by themselves, proof that all dropped
 **Assessment:** The SSH restriction test is consistent with the intended LAN-to-DMZ firewall policy. The cumulative firewall counters do not independently identify each dropped packet.
 
 **Next phase:** Suricata IDS/IPS deployment and validation.
+
+## 9. Existing Suricata Installation Audit
+
+An existing Suricata installation (version 7.0.3) was discovered on the Ubuntu Gateway VM.
+
+The installation predates the current Mini-SOC project and its operational status and configuration have not yet been verified.
+
+### Initial Findings
+
+- [x] Existing Suricata binary identified.
+- [ ] Package origin verified.
+- [ ] Service status verified.
+- [ ] Configuration syntax tested.
+- [ ] Existing detection rules inspected.
+- [ ] Existing logs inspected.
+- [ ] Build capabilities, including NFQUEUE, verified.
+- [ ] Configuration backed up.
+- [ ] Upgrade to a supported Suricata release planned.
+
+### Upgrade Consideration
+
+Suricata 7.0.x reached end of life on July 7, 2026.
+
+The target version for this project is Suricata 8.0.9, subject to package and architecture verification.
+
+**Current status:** Existing installation under audit. No upgrade or configuration changes have been performed.
