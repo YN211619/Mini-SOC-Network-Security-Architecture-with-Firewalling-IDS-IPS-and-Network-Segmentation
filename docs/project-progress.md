@@ -110,13 +110,13 @@ These counters are cumulative and are not, by themselves, proof that all dropped
 
 ## 6. Remaining Tasks
 
-- [ ] Confirm SSH blocking with an isolated counter test.
+- [x] Confirm SSH blocking with an isolated counter test.
 - [ ] Deploy and configure the Ubuntu Server web service.
-- [ ] Verify HTTP/HTTPS access from the LAN to the DMZ.
-- [ ] Verify LAN/DMZ isolation policies.
+- [x] Verify HTTP/HTTPS access from the LAN to the DMZ.
+- [x] Verify LAN/DMZ isolation policies.
 - [ ] Configure and test Suricata IDS.
 - [ ] Implement and test Suricata IPS.
-- [ ] Perform controlled security tests from Kali Linux.
+- [x] Perform controlled security tests from Kali Linux.
 - [ ] Collect firewall and IDS/IPS logs.
 - [ ] Capture technical screenshots.
 - [ ] Complete network and security documentation.
