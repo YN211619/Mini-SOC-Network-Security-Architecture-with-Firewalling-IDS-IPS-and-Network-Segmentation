@@ -207,3 +207,15 @@ The target version for this project is Suricata 8.0.9, subject to package and ar
 - [ ] Upgrade to Suricata 8.0.9.
 
 **Current status:** Upgrade preparation and configuration review.
+
+## 12. OISF Repository and Upgrade Preparation
+
+- [x] OISF stable PPA configured.
+- [x] Ubuntu Noble repository indexes updated.
+- [x] Suricata 8.0.9 ARM64 package candidate verified.
+- [ ] Review targeted APT upgrade simulation.
+- [ ] Upgrade Suricata.
+- [ ] Validate Suricata 8.0.9.
+- [ ] Review configuration compatibility.
+
+**Current status:** Upgrade candidate verified; installation not yet performed.
