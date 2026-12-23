@@ -191,3 +191,19 @@ The target version for this project is Suricata 8.0.9, subject to package and ar
 - [ ] Validate IDS/IPS operation after upgrade.
 
 **Current phase:** Suricata audit and upgrade preparation.
+
+## 11. Suricata Network and Resource Assessment
+
+- [x] Existing HOME_NET and EXTERNAL_NET variables inspected.
+- [x] Existing AF_PACKET configuration inspected.
+- [x] WAN monitoring interface identified (enp0s1).
+- [x] Existing custom ICMP rule identified.
+- [x] Disk and log storage reviewed.
+- [x] RAM and swap usage reviewed.
+- [ ] Back up existing configuration and rules.
+- [ ] Optimize HOME_NET for the lab networks.
+- [ ] Configure LAN and DMZ monitoring.
+- [ ] Review resource utilization.
+- [ ] Upgrade to Suricata 8.0.9.
+
+**Current status:** Upgrade preparation and configuration review.
