@@ -170,3 +170,38 @@ The high swap utilization requires additional resource inspection before upgradi
 - [ ] Review active rule files.
 - [ ] Review memory-consuming processes.
 - [ ] Upgrade to Suricata 8.0.9.
+
+## 9. Resource Review After Closing Unnecessary Applications
+
+**Review date:** December 24, 2026
+
+After reducing application load on the Ubuntu Gateway VM, memory availability improved.
+
+### Observed Results
+
+| Resource | Observed Value |
+|---|---:|
+| Total RAM | 2.9 GiB |
+| Available RAM | 1.8 GiB |
+| Free RAM | 1.0 GiB |
+| Swap capacity | 2 GiB |
+| Swap used | Approximately 2 GiB |
+
+### VMStat Observation
+
+The first sampling interval reported limited swap activity.
+
+The following four sampling intervals reported:
+
+- Swap in (`si`): 0
+- Swap out (`so`): 0
+
+No sustained swap activity was observed during the final sampling intervals.
+
+### Assessment
+
+Memory availability improved sufficiently to continue with the controlled upgrade preparation.
+
+The existing swap usage remains documented and will be monitored during the upgrade.
+
+No swap reset or log deletion was performed.
