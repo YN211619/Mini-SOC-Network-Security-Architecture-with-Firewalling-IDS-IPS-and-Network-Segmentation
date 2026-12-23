@@ -281,3 +281,34 @@ The package conflict involving `/usr/bin/suricata-update` was resolved.
 - [ ] Repeat the targeted APT installation simulation.
 - [ ] Install Suricata 8.0.9.
 - [ ] Verify Suricata and suricata-update.
+
+## 12. Successful Upgrade Simulation
+
+**Date:** December 24, 2026
+
+A second targeted APT simulation was completed after removing the conflicting standalone `suricata-update` package.
+
+Command:
+
+```bash
+sudo apt-get -s install suricata
+```
+
+### Simulation Results
+
+| Operation | Result |
+|---|---|
+| Suricata upgrade | 7.0.3 to 8.0.9 |
+| New packages | 0 |
+| Removed packages | 0 |
+| Additional packages | 0 |
+| Other packages upgraded | 0 |
+| Other packages left unupgraded | 172 |
+
+The simulation identified Suricata 8.0.9 from the OISF stable PPA for Ubuntu Noble ARM64.
+
+### Assessment
+
+The package conflict is resolved and the targeted upgrade plan is clean.
+
+**Status:** Upgrade simulation successful. Actual installation pending.
