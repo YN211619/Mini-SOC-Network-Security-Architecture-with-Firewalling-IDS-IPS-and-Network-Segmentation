@@ -1,0 +1,34 @@
+flowchart TB
+    WAN["**WAN — UTM Shared Network**<br/>192.168.64.0/24<br/>Upstream gateway: 192.168.64.1"]
+
+    GW["**Ubuntu Gateway — Ubuntu 24.04 ARM64**<br/>WAN enp0s1: 192.168.64.4/24 (DHCP)<br/>LAN enp0s2: 10.10.10.1/24<br/>DMZ enp0s3: 10.10.20.1/24<br/><br/>**nftables:** INPUT/FORWARD default DROP; OUTPUT ACCEPT; IPv4 NAT<br/>**Suricata 8.0.9:** NFQUEUE 0 — targeted inline HTTP inspection (TCP/80)<br/>Queue chain: forward hook, priority filter + 10"]
+
+    subgraph LAN["LAN — UTM Host Only: SOC-LAN — 10.10.10.0/24"]
+      direction LR
+      KALI["**Kali Linux**<br/>10.10.10.10<br/>Security testing workstation"]
+      WIN["**Windows 11**<br/>10.10.10.20<br/>LAN client"]
+    end
+
+    subgraph DMZ["DMZ — UTM Host Only: SOC-DMZ — 10.10.20.0/24"]
+      SERVER["**Ubuntu Server 24.04 ARM64**<br/>10.10.20.10<br/>Nginx — HTTP/TCP 80"]
+    end
+
+    WAN <-->|"WAN / enp0s1"| GW
+    KALI <-->|"LAN / enp0s2"| GW
+    WIN <-->|"LAN / enp0s2"| GW
+    GW <-->|"DMZ / enp0s3 — permitted traffic"| SERVER
+
+    POLICY["**Segmentation and IPS policy**<br/>LAN → DMZ: TCP/80, TCP/443 and ICMP Echo Request permitted by firewall<br/>New LAN → DMZ SSH connections are not permitted<br/>NFQUEUE inspection currently covers HTTP/TCP 80 only<br/>SID 1000002 blocks /ips-test from Kali (10.10.10.10)<br/>Queue bypass is fail-open: matching traffic may pass without IPS inspection if no listener is available"]
+
+    GW -.-> POLICY
+
+    classDef wan fill:#eaf2fb,stroke:#3973ac,color:#17324d,stroke-width:2px;
+    classDef gateway fill:#edf1f7,stroke:#405a7a,color:#17283d,stroke-width:2.5px;
+    classDef client fill:#edf7ef,stroke:#4e8b62,color:#1e3928,stroke-width:2px;
+    classDef server fill:#fff4e5,stroke:#c28a36,color:#493315,stroke-width:2px;
+    classDef policy fill:#f5f6f7,stroke:#777,color:#242424,stroke-dasharray:5 4;
+    class WAN wan;
+    class GW gateway;
+    class KALI,WIN client;
+    class SERVER server;
+    class POLICY policy;
