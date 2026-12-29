@@ -158,6 +158,7 @@ mini-soc-network-security/
 └── diagrams/
     ├── network-architecture.mmd
     └── network-architecture.png
+    └── network-architecture.svg
 
 ```
 
