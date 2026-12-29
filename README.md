@@ -134,8 +134,9 @@ mini-soc-network-security/
 │   ├── README.md
 │   │
 │   ├── netplan/
-│   │   ├── gateway-netplan.yaml
-│   │   └── server-netplan.yaml
+│   │    ├── gateway-50-cloud-init.yaml
+|   |    ├── gateway-60-soc-lan-dmz.yaml
+|   |    └── server-netplan.yaml
 │   │
 │   ├── firewall/
 │   │   └── nftables.conf
