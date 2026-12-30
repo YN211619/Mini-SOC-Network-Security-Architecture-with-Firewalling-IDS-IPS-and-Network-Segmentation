@@ -1,54 +1,52 @@
 # Project Progress Log
 
 **Project:** Mini-SOC: Network Security Architecture with Firewalling, IDS/IPS and Network Segmentation  
-**Last updated:** December 29, 2026  
-**Lab validation period:** December 23–28, 2026
+**Last updated:** December 30, 2026  
+**Lab validation period:** December 23–30, 2026
 
 ## 1. Current Project Status
 
-**Core lab implementation:** Completed and functionally validated for the traffic and test cases documented below.  
-**Firewall:** Configured, active, and persistent.  
-**Suricata IDS:** Configured and validated.  
-**Suricata IPS:** NFQUEUE integration, selective HTTP blocking, and reboot persistence validated.  
-**Portfolio packaging:** In progress. Configuration exports, screenshots, diagrams, two planned documentation pages, license selection, and final repository review remain outstanding.
+**Core lab implementation:** Completed and functionally validated for the traffic paths and test cases documented in this repository.  
+**Firewall and NAT:** Configured, active, and persistent after Gateway reboot.  
+**Suricata IDS:** ICMP detection and HTTP/flow visibility validated during the AF_PACKET IDS phase.  
+**Suricata IPS:** NFQUEUE integration, selective HTTP blocking, EVE alert verification, and reboot persistence validated.  
+**Documentation and evidence:** Main technical documents, configuration exports, diagrams, and six screenshots are present in the repository snapshot audited on December 30, 2026.  
+**Portfolio status:** Final repository packaging is prepared; the MIT license contains a copyright-holder placeholder that must be replaced before committing/publishing the final license notice. A final GitHub-rendered review remains recommended.
 
 ## 2. Lab Environment
 
 - Host: Apple MacBook M4 with 16 GB RAM.
 - Virtualization: UTM 4.7.5 with QEMU.
-- Gateway and server OS: Ubuntu 24.04 ARM64.
+- Ubuntu Gateway and Server: Ubuntu 24.04 ARM64.
 - Security testing workstation: Kali Linux ARM64.
 - Client workstation: Windows 11.
 - Firewall: nftables.
 - IDS/IPS: Suricata 8.0.9.
 - DMZ web server: Nginx 1.24.0.
+- Gateway allocation: 4 GiB RAM and a 2 GiB swap file.
 
-The Ubuntu Gateway allocation was increased from 3 GiB to 4 GiB during IPS validation after memory pressure was observed. The VM has a 2 GiB swap file. RAM and swap use should continue to be monitored during longer inspection sessions and future rule expansion.
+Memory pressure and earlier OOM events were observed during testing. The Gateway RAM allocation was increased from 3 GiB to 4 GiB. The latest captured Suricata process used approximately 1.3 GiB RSS; longer test runs and concurrent VM usage should still be monitored.
 
 ## 3. Network Architecture and Addressing
 
-The lab uses separate WAN, LAN, and DMZ networks.
-
 | Network | Subnet | Gateway / Upstream |
 |---|---|---|
-| WAN | 192.168.64.0/24 | UTM gateway: 192.168.64.1 |
-| LAN | 10.10.10.0/24 | 10.10.10.1 |
-| DMZ | 10.10.20.0/24 | 10.10.20.1 |
-
-### Virtual Machine Addressing
+| WAN | `192.168.64.0/24` | UTM gateway: `192.168.64.1` |
+| LAN | `10.10.10.0/24` | `10.10.10.1` |
+| DMZ | `10.10.20.0/24` | `10.10.20.1` |
 
 | Virtual machine | Interface / network | IPv4 address |
 |---|---|---|
-| Ubuntu Gateway | WAN (`enp0s1`) | 192.168.64.4/24 (DHCP) |
-| Ubuntu Gateway | LAN (`enp0s2`) | 10.10.10.1/24 |
-| Ubuntu Gateway | DMZ (`enp0s3`) | 10.10.20.1/24 |
-| Kali Linux | LAN | 10.10.10.10/24 |
-| Windows 11 | LAN | 10.10.10.20/24 |
-| Ubuntu Server | DMZ | 10.10.20.10/24 |
+| Ubuntu Gateway | WAN (`enp0s1`) | `192.168.64.4/24` (DHCP) |
+| Ubuntu Gateway | LAN (`enp0s2`) | `10.10.10.1/24` |
+| Ubuntu Gateway | DMZ (`enp0s3`) | `10.10.20.1/24` |
+| Kali Linux | LAN | `10.10.10.10/24` |
+| Windows 11 | LAN | `10.10.10.20/24` |
+| Ubuntu Server | DMZ | `10.10.20.10/24` |
 
-The Gateway's default route uses the UTM upstream gateway `192.168.64.1` through `enp0s1`.
+The LAN and DMZ are separate UTM Host Only networks (`SOC-LAN` and `SOC-DMZ`). The WAN uses the UTM Shared Network for upstream connectivity.
 
-## 4. Completed Implementation Tasks
+## 4. Completed Lab Implementation
 
 ### 4.1 Virtualization and Network Setup
 
@@ -56,18 +54,17 @@ The Gateway's default route uses the UTM upstream gateway `192.168.64.1` through
 - [x] UTM Host Only networks `SOC-LAN` and `SOC-DMZ` created.
 - [x] Ubuntu Gateway WAN, LAN, and DMZ interfaces configured.
 - [x] Ubuntu Server DMZ interface configured with a static address.
-- [x] Kali Linux LAN interface configured.
-- [x] Windows 11 LAN interface configured.
-- [x] Gateway IPv4 forwarding enabled persistently.
+- [x] Kali Linux and Windows 11 LAN interfaces configured.
+- [x] Gateway IPv4 forwarding enabled.
 - [x] LAN, DMZ, and Gateway connectivity tested.
+- [x] Gateway routes and server default route verified.
 
 ### 4.2 Firewall and NAT
 
 - [x] nftables rules configured in `/etc/nftables.conf`.
 - [x] Default `DROP` policy applied to `input` and `forward` chains.
 - [x] Default `ACCEPT` policy applied to `output` chain.
-- [x] Established and related traffic permitted.
-- [x] Invalid connection states dropped.
+- [x] Established and related traffic permitted; invalid connection states dropped.
 - [x] LAN-to-WAN forwarding permitted.
 - [x] Restricted DMZ-to-WAN DNS, NTP, HTTP, and HTTPS forwarding permitted.
 - [x] LAN-to-DMZ access to the Ubuntu web server on TCP ports 80 and 443 permitted.
@@ -75,11 +72,11 @@ The Gateway's default route uses the UTM upstream gateway `192.168.64.1` through
 - [x] IPv4 masquerading configured for LAN and DMZ traffic leaving through WAN.
 - [x] nftables service enabled and active.
 - [x] Permanent nftables configuration syntax-checked and successfully reloaded.
-- [x] Firewall behavior checked after a complete Gateway reboot.
+- [x] Firewall and IPS rules restored after a complete Gateway reboot.
 
 ### 4.3 Connectivity and Web Server
 
-- [x] Outbound IPv4 HTTPS connectivity verified from Kali using `curl -4`; `https://example.com` returned HTTP/2 200.
+- [x] Outbound IPv4 HTTPS connectivity verified from Kali; `https://example.com` returned HTTP/2 200.
 - [x] Ubuntu Server Nginx service installed, active, and enabled.
 - [x] Nginx confirmed listening on TCP port 80 on IPv4 and IPv6 wildcard addresses.
 - [x] Local Nginx request returned HTTP 200.
@@ -92,38 +89,38 @@ The Gateway's default route uses the UTM upstream gateway `192.168.64.1` through
 - [x] SSH service availability on the DMZ server checked during the initial restriction test.
 - [x] Kali Netcat connection attempt to TCP/22 timed out.
 - [x] Kali Nmap SYN scan reported TCP/22 as `filtered`.
-- [x] A temporary targeted nftables counter rule recorded two matching Kali-to-server TCP/22 packets during the SYN test; the final FORWARD drop counter increased by the same amount during that test.
-- [x] The temporary diagnostic rule was removed after the test.
-- [x] Cumulative firewall counters were interpreted with the limitation that unrelated traffic can also increment them.
-- [x] LAN/DMZ ICMP connectivity tested from Kali and Windows.
-- [x] DMZ-initiated ping to Kali was observed to fail, consistent with the absence of a rule permitting new DMZ-to-LAN ICMP initiation.
+- [x] Temporary targeted nftables counter rule recorded two matching Kali-to-server TCP/22 packets during the SYN test; the final FORWARD drop counter increased by the same amount during that test.
+- [x] Temporary diagnostic rule removed after the test.
+- [x] Cumulative firewall counters interpreted with the limitation that unrelated traffic can also increment them.
+- [x] LAN-to-DMZ ICMP connectivity tested from Kali and Windows.
+- [x] DMZ-initiated ping to Kali observed to fail, consistent with the absence of a rule permitting new DMZ-to-LAN ICMP initiation.
 
 ### 4.5 Suricata Installation and IDS
 
 - [x] Existing Suricata 7.0.3 installation identified and audited.
 - [x] Suricata upgraded to version 8.0.9.
-- [x] Suricata configuration syntax validated.
+- [x] Main Suricata configuration syntax validated on version 8.0.9.
 - [x] NFQUEUE build support confirmed.
 - [x] Emerging Threats Open rules downloaded with `suricata-update`.
 - [x] `HOME_NET` configured for LAN and DMZ subnets.
-- [x] IDS capture configured on the DMZ interface (`enp0s3`) during the AF_PACKET IDS phase.
+- [x] AF_PACKET capture configured on the DMZ interface (`enp0s3`) during the IDS phase.
 - [x] Local IPv4 ICMP Echo Request alert rule added (SID `1000001`, revision 2).
 - [x] Kali-to-DMZ ping generated matching Suricata alerts.
-- [x] EVE JSON confirmed the source, destination, signature ID, and DMZ capture interface.
+- [x] EVE JSON confirmed source, destination, signature ID, and DMZ capture interface.
 - [x] HTTP and flow events observed for both Kali and Windows when accessing Nginx.
 
 ### 4.6 Suricata IPS with NFQUEUE
 
+- [x] Suricata build verified to include NFQUEUE support.
 - [x] `suricata -T -c /etc/suricata/suricata.yaml -q 0` completed successfully.
-- [x] Suricata systemd drop-in created at `/etc/systemd/system/suricata.service.d/ips-nfqueue.conf`.
+- [x] Systemd drop-in created at `/etc/systemd/system/suricata.service.d/ips-nfqueue.conf`.
 - [x] Suricata service configured to start with `-q 0` instead of `--af-packet`.
 - [x] Suricata restarted and verified active in NFQUEUE mode.
 - [x] Control socket returned `NFQ` for the active capture mode.
 - [x] Temporary NFQUEUE chain tested for selected HTTP traffic in both directions.
 - [x] Suricata RX/TX counters confirmed packets were received and accepted through NFQUEUE before enabling the test drop rule.
-- [x] Custom HTTP drop rule added to `/var/lib/suricata/rules/local.rules` (SID `1000002`, revision 1).
-- [x] Rule syntax validated with `suricata -T`.
-- [x] Rule loaded after Suricata restart; ruleset reported 53,823 loaded, zero failed, and zero skipped.
+- [x] Custom HTTP drop rule added (SID `1000002`, revision 1).
+- [x] Rule syntax validated and loaded; ruleset reported 53,823 loaded, zero failed, and zero skipped.
 - [x] Kali request to `/ips-test` blocked and recorded in EVE JSON with `alert.action: blocked`.
 - [x] Normal Kali request to `/` continued to return HTTP 200.
 - [x] Windows request to `/ips-test` returned Nginx HTTP 404, confirming that the Kali-source-specific rule did not match Windows.
@@ -131,139 +128,55 @@ The Gateway's default route uses the UTM upstream gateway `192.168.64.1` through
 - [x] Full nftables configuration syntax-checked and reloaded successfully.
 - [x] Normal HTTP access and targeted blocking retested after nftables reload.
 - [x] nftables and Suricata confirmed enabled at startup.
-- [x] Complete Gateway reboot performed.
-- [x] Post-reboot nftables table and NFQUEUE rules confirmed restored.
+- [x] Complete Gateway reboot performed; post-reboot nftables table and NFQUEUE rules restored.
 - [x] Post-reboot Suricata service confirmed active in NFQ mode.
-- [x] Post-reboot ruleset reported 53,823 loaded, zero failed, zero skipped.
+- [x] Post-reboot custom rule loaded with 53,823 rules reported, zero failed, and zero skipped.
 - [x] Post-reboot normal HTTP returned HTTP 200.
 - [x] Post-reboot Kali `/ips-test` request timed out and a new EVE alert confirmed SID `1000002` with action `blocked`.
+- [x] Additional alert captured on December 30, 2026 at `09:31:29` with SID `1000002` and action `blocked`.
 
-## 5. Key Configuration Details
+## 5. Repository Packaging and Documentation
 
-### 5.1 Firewall
+The repository snapshot supplied for the December 30, 2026 audit contains the following completed assets:
 
-Main configuration:
+- [x] Main README updated to describe the implemented lab and known limitations.
+- [x] `docs/project-overview.md` created.
+- [x] `docs/network-architecture.md` present.
+- [x] `docs/network-segmentation.md` present.
+- [x] `docs/firewall-configuration.md` present.
+- [x] `docs/ids-ips-configuration.md` present.
+- [x] `docs/suricata-installation-audit.md` present.
+- [x] `docs/security-test-report.md` present.
+- [x] `docs/project-progress.md` maintained.
+- [x] `configurations/README.md` present.
+- [x] Gateway Netplan files exported.
+- [x] Ubuntu Server Netplan file exported.
+- [x] Active nftables configuration exported.
+- [x] Suricata YAML, local rules, systemd drop-in, and tmpfiles configuration exported.
+- [x] `screenshots/README.md` present.
+- [x] Six technical screenshots present.
+- [x] Network architecture diagram available as PNG, SVG, and editable Mermaid source.
+- [x] `.gitignore` created in the finalization package.
+- [x] MIT `LICENSE` template added; copyright-holder placeholder still needs replacement before final publication.
 
-`/etc/nftables.conf`
+## 6. Final Repository Audit Findings
 
-Primary table:
+### 6.1 Configuration Provenance
 
-`inet filter`
+The exported `configurations/suricata/suricata.yaml` header identifies it as generated by Suricata 7.0.3 and contains `suricata-version: "7.0"`. The deployed file was tested successfully with the installed Suricata 8.0.9 service and configuration test. Preserve this provenance note; review the configuration against the 8.0.9 template if it is regenerated or reused elsewhere.
 
-NAT table:
+### 6.2 EVE JSON Log Anomaly
 
-`ip nat`
+A full-file `jq` parsing attempt encountered an invalid record around line 4793. The `file` utility identified the file as newline-delimited JSON text data, and targeted IPS alert records were successfully extracted and parsed. The exact cause of the anomalous record has not been established. Preserve the source log and investigate separately if the log is retained for further analysis.
 
-Additional IPS table:
+### 6.3 Memory and Swap
 
-`inet soc_ips_test`
+The Gateway allocation was increased to 4 GiB after memory pressure and earlier OOM events during the 3 GiB phase. It has a 2 GiB swap file. Later sampling showed no sustained swap-in/swap-out activity in the sampled intervals, but memory and swap should be monitored during long sessions and concurrent VM use.
 
-The primary `forward` chain has a default `DROP` policy. The IPS table uses a separate base chain on the `forward` hook at priority `filter + 10`, after the primary filtering chain.
+### 6.4 IPS Coverage and Fail-Open Trade-Off
 
-The IPS queue rules currently cover HTTP/TCP port 80 between the LAN and `10.10.20.10`. The main firewall permits TCP ports 80 and 443 to the DMZ web server, but the current NFQUEUE rules do not inspect HTTPS/TCP port 443.
+The current NFQUEUE rules inspect HTTP on TCP port 80 only. HTTPS/TLS inspection was not implemented or validated. The `bypass` option is fail-open: if no userspace queue listener is available, matching traffic can continue without Suricata inspection while the primary nftables firewall policy remains in place.
 
-The NFQUEUE rules use `queue flags bypass`. This is fail-open behavior for the queued traffic if no userspace queue listener is available: matching packets can continue without Suricata inspection. The primary firewall rules remain in place.
+## 7. Final Status
 
-### 5.2 Suricata
-
-- Version: 8.0.9.
-- Configuration: `/etc/suricata/suricata.yaml`.
-- Local rules: `/var/lib/suricata/rules/local.rules`.
-- EVE JSON: `/var/log/suricata/eve.json`.
-- IPS queue: NFQUEUE 0.
-- Systemd override: `/etc/systemd/system/suricata.service.d/ips-nfqueue.conf`.
-
-Local rules:
-
-| SID | Action | Purpose |
-|---|---|---|
-| 1000001 | `alert` | Detect IPv4 ICMP Echo Requests |
-| 1000002 | `drop` | Block Kali HTTP requests to URI prefix `/ips-test` on the DMZ server |
-
-The AF_PACKET configuration was used in the IDS monitoring phase. The active IPS service is started with NFQUEUE (`-q 0`).
-
-## 6. Final Post-Reboot IPS Evidence
-
-The final post-reboot Suricata counter snapshot was:
-
-| Counter | Value |
-|---|---:|
-| Accepted packets | 13 |
-| Blocked packets | 19 |
-| Rule drops | 1 |
-| Alerts | 1 |
-| NFQUEUE errors | 0 |
-
-These are runtime packet counters, not HTTP request totals.
-
-The final matching EVE alert was timestamped:
-
-`2026-12-28T16:01:13.074270+0100`
-
-It recorded:
-
-- Source: `10.10.10.10`.
-- Destination: `10.10.20.10:80`.
-- URI: `/ips-test`.
-- Signature ID: `1000002`.
-- Action: `blocked`.
-
-## 7. Known Issues and Operational Considerations
-
-### 7.1 Memory and Swap
-
-The Gateway was increased from 3 GiB to 4 GiB RAM. A 2 GiB swap file is configured. During testing, swap usage was sometimes high, including a reading where the swap file was fully occupied. Later samples showed no sustained swap-in/swap-out activity during the sampled intervals. Previous OOM events make ongoing memory monitoring important.
-
-### 7.2 EVE JSON Log Parsing
-
-A full-file `jq` parsing attempt encountered an invalid record around line 4793. The `file` utility identified `eve.json` as newline-delimited JSON text data. Targeted IPS alert records were successfully extracted using `grep -a` and parsed with `jq`.
-
-The precise cause of the full-file parsing error has not yet been established. Preserve the log and investigate the offending record separately; do not assume that the entire log is invalid.
-
-### 7.3 Scope Limitations
-
-- IPS queue inspection currently covers HTTP on TCP port 80 only.
-- HTTPS/TLS inspection has not been configured or validated.
-- The custom drop rule is a narrow lab demonstration, not comprehensive threat prevention.
-- NFQUEUE `bypass` means matching traffic may pass without IPS inspection when no userspace listener is available.
-- Gateway memory and swap usage should be monitored during longer tests.
-
-## 8. Repository and Documentation Status
-
-### Present in the uploaded repository snapshot
-
-- [x] `README.md` (updated December 29, 2026).
-- [x] `docs/network-architecture.md`.
-- [x] `docs/firewall-configuration.md`.
-- [x] `docs/ids-ips-configuration.md`.
-- [x] `docs/security-test-report.md`.
-- [x] `docs/suricata-installation-audit.md`.
-- [x] `docs/project-progress.md` (this file).
-
-### Still to add or complete
-
-- [ ] `docs/project-overview.md`.
-- [ ] `docs/network-segmentation.md`.
-- [ ] Export actual Gateway and Server Netplan configurations.
-- [ ] Export the deployed `/etc/nftables.conf`.
-- [ ] Export the deployed `/etc/suricata/suricata.yaml` and `local.rules`.
-- [ ] Export the Suricata systemd drop-in and tmpfiles configuration.
-- [ ] Create `configurations/README.md` with safe deployment notes.
-- [ ] Review and sanitize all exported configurations before committing.
-- [ ] Capture Gateway interface, server network, firewall, NFQ mode, alert, and security-test screenshots.
-- [ ] Create editable and rendered network architecture diagrams.
-- [ ] Add a suitable project `LICENSE`.
-- [ ] Add a `.gitignore` for logs, backups, OS metadata, and other non-source files.
-- [ ] Review Markdown links, repository structure, and documentation consistency.
-- [ ] Investigate the EVE JSON full-file parsing anomaly.
-
-## 9. Recommended Next Steps
-
-1. Export the exact active configuration files from the VMs; do not reconstruct them from documentation snippets.
-2. Sanitize host-specific or sensitive information and add the reviewed files under `configurations/`.
-3. Create the project overview and network segmentation documents.
-4. Capture the six key technical evidence screenshots and create the network diagram.
-5. Add the license and `.gitignore`.
-6. Perform a final repository review, including Markdown links, consistency between documentation and deployed configuration, and a check for secrets or unnecessary generated files.
-
-Optional future technical extensions include broader IPS rule coverage, HTTPS/TLS inspection, and additional controlled segmentation tests. These are not part of the currently validated implementation.
+The core Mini-SOC lab is complete for the tested network paths and custom IDS/IPS scenarios. Repository content and supporting evidence are packaged for final publication. The remaining items are administrative/review tasks and optional future enhancements, not missing core lab functionality.
