@@ -1,24 +1,18 @@
 # Mini-SOC: Network Security Architecture with Firewalling, IDS/IPS and Network Segmentation
 
-A hands-on cybersecurity lab that implements a segmented WAN/LAN/DMZ network, an Ubuntu routing and firewall gateway, Suricata IDS/IPS, and controlled security tests in an isolated virtual environment.
+A hands-on cybersecurity lab implementing a segmented WAN/LAN/DMZ network, an Ubuntu routing and firewall gateway, Suricata IDS, and selective NFQUEUE-based IPS enforcement. The lab was built with UTM/QEMU on Apple Silicon and validated using Kali Linux and Windows 11 clients.
 
-> **Project status:** Core lab implementation and functional validation completed. Repository packaging, configuration exports, screenshots, and final portfolio cleanup remain in progress.
+> **Project status:** Core lab implementation and the documented IDS/IPS test scope have been completed and validated. This repository contains the exported configurations, technical documentation, network diagrams, and test screenshots. Review the license notice before redistribution and consult the deployment cautions before reusing the configurations.
 >
-> **Validation period:** December 23–28, 2026.
+> **Validation period:** December 23–30, 2026.
 
-## Project Goals
+## Project Overview
 
-- Design and deploy separate WAN, LAN, and DMZ network zones.
-- Configure an Ubuntu Gateway for IPv4 routing, stateful filtering, and NAT.
-- Enforce network access policies with nftables.
-- Monitor network traffic with Suricata IDS.
-- Integrate Suricata with nftables through NFQUEUE for selective inline IPS inspection.
-- Validate permitted and restricted traffic using Kali Linux and Windows 11.
-- Preserve test evidence and document the deployed configuration.
+The project demonstrates how to separate client and server networks, enforce least-privilege forwarding policies at a Linux gateway, observe network traffic with Suricata, and block a narrowly scoped HTTP request using Suricata in NFQUEUE mode.
+
+See [Project Overview](docs/project-overview.md) for the goals, scope, design decisions, and limitations.
 
 ## Lab Environment
-
-The lab runs on an Apple MacBook M4 with 16 GB of host memory, using UTM 4.7.5 and QEMU virtualization.
 
 | Component | Platform / Software | Role |
 |---|---|---|
@@ -26,22 +20,22 @@ The lab runs on an Apple MacBook M4 with 16 GB of host memory, using UTM 4.7.5 a
 | Virtualization | UTM 4.7.5 / QEMU | Runs the lab VMs |
 | Ubuntu Gateway | Ubuntu 24.04 ARM64, 4 GiB RAM allocated | Router, nftables firewall, Suricata IDS/IPS |
 | Ubuntu Server | Ubuntu 24.04 ARM64, Nginx 1.24.0 | DMZ web server |
-| Kali Linux | Kali Linux ARM64 | Authorized security testing workstation |
+| Kali Linux | Kali Linux ARM64 | Authorized security-testing workstation |
 | Windows 11 | Windows 11 | LAN client |
-| Firewall | nftables | Stateful traffic filtering and NAT |
+| Firewall | nftables | Stateful traffic filtering and IPv4 NAT |
 | IDS/IPS | Suricata 8.0.9 | Detection and NFQUEUE-based inline prevention |
 
-The Gateway also has a 2 GiB swap file. Memory and swap usage should be monitored during longer inspection sessions.
+The Gateway uses a 2 GiB swap file. Memory and swap usage should be monitored during longer inspection sessions and when running multiple VMs.
 
 ## Network Architecture
 
-The lab uses three separate network zones connected by the Ubuntu Gateway.
+The lab contains three separate network zones connected through the Ubuntu Gateway:
 
 | Zone | Subnet | Gateway / Upstream | Purpose |
 |---|---|---|---|
 | WAN | `192.168.64.0/24` | UTM upstream gateway `192.168.64.1` | Upstream connectivity |
 | LAN | `10.10.10.0/24` | `10.10.10.1` | Internal clients and security testing |
-| DMZ | `10.10.20.0/24` | `10.10.20.1` | Isolated server network |
+| DMZ | `10.10.20.0/24` | `10.10.20.1` | Server network |
 
 ### IP Addressing
 
@@ -54,13 +48,19 @@ The lab uses three separate network zones connected by the Ubuntu Gateway.
 | Windows 11 | LAN | `10.10.10.20/24` |
 | Ubuntu Server | DMZ | `10.10.20.10/24` |
 
-For the detailed interface layout and traffic paths, see [`docs/network-architecture.md`](docs/network-architecture.md).
+### Topology Diagram
+
+![Mini-SOC network architecture](diagrams/network-architecture.png)
+
+Editable diagram sources are available in [`diagrams/network-architecture.mmd`](diagrams/network-architecture.mmd) and [`diagrams/network-architecture.svg`](diagrams/network-architecture.svg).
+
+See [Network Architecture](docs/network-architecture.md) and [Network Segmentation](docs/network-segmentation.md) for detailed topology and traffic policies.
 
 ## Security Implementation
 
-### Routing and Firewalling
+### Routing, Firewalling, and NAT
 
-The Ubuntu Gateway has IPv4 forwarding enabled persistently. nftables provides the primary traffic policy:
+The Ubuntu Gateway has IPv4 forwarding enabled. nftables provides the primary traffic policy:
 
 | Chain | Hook | Default policy |
 |---|---|---|
@@ -70,27 +70,25 @@ The Ubuntu Gateway has IPv4 forwarding enabled persistently. nftables provides t
 
 The active policy allows LAN outbound traffic, limited DMZ outbound DNS/NTP/HTTP/HTTPS, LAN access to the DMZ web server on TCP ports 80 and 443, and LAN-initiated ICMP Echo Requests to the DMZ for diagnostics. Established and related traffic is permitted; other forwarded traffic is dropped by default.
 
-IPv4 masquerading is configured for LAN and DMZ traffic leaving through the WAN interface. The permanent firewall configuration is `/etc/nftables.conf`.
-
-See [`docs/firewall-configuration.md`](docs/firewall-configuration.md) for the rule-by-rule description and validation evidence.
+IPv4 masquerading is configured for LAN and DMZ traffic leaving through the WAN interface. The primary configuration is [`configurations/firewall/nftables.conf`](configurations/firewall/nftables.conf).
 
 ### Suricata IDS
 
-The IDS validation phase used Suricata 8.0.9 with AF_PACKET capture on the Gateway's DMZ interface (`enp0s3`). A local rule, SID `1000001`, detected IPv4 ICMP Echo Requests. Suricata also generated HTTP and flow events for traffic from Kali and Windows to the Nginx server.
+During the IDS validation phase, Suricata 8.0.9 used AF_PACKET capture on the Gateway's DMZ interface (`enp0s3`). A local rule, SID `1000001`, detected IPv4 ICMP Echo Requests. EVE JSON also recorded HTTP and flow events for Kali and Windows traffic to the Nginx server.
 
 ### Suricata IPS with NFQUEUE
 
-The final IPS service runs Suricata with NFQUEUE queue `0`. A dedicated nftables table, `inet soc_ips_test`, sends selected HTTP traffic between the LAN and `10.10.20.10` through NFQUEUE. Its rules are persisted in `/etc/nftables.conf`; a systemd drop-in starts Suricata with `-q 0`.
+The final Suricata service starts with NFQUEUE queue `0`. The dedicated nftables table `inet soc_ips_test` sends selected HTTP packets between the LAN and `10.10.20.10` through NFQUEUE. A systemd drop-in starts Suricata with `-q 0`.
 
-A custom rule, SID `1000002`, blocks HTTP requests from Kali (`10.10.10.10`) to the URI prefix `/ips-test` on the DMZ web server. The rule was verified through EVE JSON events with `alert.action: blocked`.
+The custom rule SID `1000002` blocks HTTP requests from Kali (`10.10.10.10`) to the URI prefix `/ips-test` on the DMZ web server. EVE JSON events confirmed `alert.action: blocked`.
 
-**Scope note:** The current IPS queue rules inspect HTTP on TCP port 80 only. Although the main firewall permits TCP port 443 to the DMZ web server, HTTPS inspection has not been implemented or validated. The NFQUEUE rules use `bypass`, which provides fail-open behavior if no userspace queue listener is available; matching traffic may then pass without IPS inspection while the primary nftables filtering policy remains in effect.
+**Scope and availability notes:** The current NFQUEUE rules inspect HTTP on TCP port 80 only. Although the main firewall permits TCP port 443 to the DMZ server, HTTPS inspection has not been implemented or validated. The NFQUEUE rules use `bypass` (fail-open): if no userspace queue listener is available, matching traffic may pass without IPS inspection while the primary nftables filtering policy remains in place.
 
-See [`docs/ids-ips-configuration.md`](docs/ids-ips-configuration.md) for implementation details.
+See [Suricata IDS/IPS Configuration](docs/ids-ips-configuration.md) and [Firewall Configuration](docs/firewall-configuration.md) for implementation details.
 
 ## Validation Highlights
 
-Tests were conducted from the isolated lab clients during December 23–28, 2026.
+Tests were conducted in the virtual lab during December 23–30, 2026.
 
 | Test | Observed result | Assessment |
 |---|---|---|
@@ -106,20 +104,42 @@ Tests were conducted from the isolated lab clients during December 23–28, 2026
 | Windows request to `/ips-test` | Nginx returned `404 Not Found` | Passed; Kali-specific rule did not match Windows |
 | IPS and firewall after Gateway reboot | nftables table restored; Suricata active in NFQ mode; custom rule loaded | Passed |
 
-The post-reboot IPS counter snapshot recorded 13 accepted packets, 19 blocked packets, 1 rule drop, 1 alert, and 0 NFQUEUE errors. These are packet/runtime counters, not counts of HTTP requests. The corresponding EVE event confirmed the final test request was blocked by SID `1000002`.
+The final post-reboot counter snapshot recorded 13 accepted packets, 19 blocked packets, 1 rule drop, 1 alert, and 0 NFQUEUE errors. These are packet/runtime counters, not counts of HTTP requests. The matching EVE event confirmed the final test request was blocked by SID `1000002`.
 
-The detailed evidence and test qualifications are in [`docs/security-test-report.md`](docs/security-test-report.md).
+Detailed evidence is available in the [Security Test Report](docs/security-test-report.md) and in the [screenshots directory](screenshots/README.md).
 
-## Repository Contents
+### Selected Visual Evidence
+
+- [Gateway interfaces](screenshots/gateway-interfaces.png)
+- [Firewall and NFQUEUE rules](screenshots/firewall-rules.png)
+- [Suricata NFQUEUE mode](screenshots/suricata-nfq-mode.png)
+- [Suricata IPS alert](screenshots/suricata-alerts.png)
+- [Kali and Windows security tests](screenshots/security-tests.png)
+
+## Repository Structure
 
 ```text
-
 mini-soc-network-security/
-│
 ├── README.md
 ├── LICENSE
 ├── .gitignore
-│
+├── configurations/
+│   ├── README.md
+│   ├── netplan/
+│   │   ├── gateway-50-cloud-init.yaml
+│   │   ├── gateway-60-soc-lan-dmz.yaml
+│   │   └── server-netplan.yaml
+│   ├── firewall/
+│   │   └── nftables.conf
+│   └── suricata/
+│       ├── suricata.yaml
+│       ├── local.rules
+│       ├── ips-nfqueue.conf
+│       └── tmpfiles-suricata.conf
+├── diagrams/
+│   ├── network-architecture.mmd
+│   ├── network-architecture.png
+│   └── network-architecture.svg
 ├── docs/
 │   ├── project-overview.md
 │   ├── network-architecture.md
@@ -129,57 +149,59 @@ mini-soc-network-security/
 │   ├── suricata-installation-audit.md
 │   ├── security-test-report.md
 │   └── project-progress.md
-│
-├── configurations/
-│   ├── README.md
-│   │
-│   ├── netplan/
-│   │    ├── gateway-50-cloud-init.yaml
-|   |    ├── gateway-60-soc-lan-dmz.yaml
-|   |    └── server-netplan.yaml
-│   │
-│   ├── firewall/
-│   │   └── nftables.conf
-│   │
-│   └── suricata/
-│       ├── suricata.yaml
-│       ├── local.rules
-│       ├── ips-nfqueue.conf
-│       └── tmpfiles-suricata.conf
-│
-├── screenshots/
-|   ├── README.md
-│   ├── gateway-interfaces.png
-│   ├── server-network-config.png
-│   ├── firewall-rules.png
-│   ├── suricata-nfq-mode.png
-│   ├── suricata-alerts.png
-│   └── security-tests.png
-│
-└── diagrams/
-    ├── network-architecture.mmd
-    └── network-architecture.png
-    └── network-architecture.svg
-
+└── screenshots/
+    ├── README.md
+    ├── gateway-interfaces.png
+    ├── server-network-config.png
+    ├── firewall-rules.png
+    ├── suricata-nfq-mode.png
+    ├── suricata-alerts.png
+    └── security-tests.png
 ```
 
 ## Documentation
 
-- [Network architecture](docs/network-architecture.md)
-- [Firewall configuration](docs/firewall-configuration.md)
-- [Suricata IDS/IPS configuration](docs/ids-ips-configuration.md)
-- [Suricata installation audit](docs/suricata-installation-audit.md)
-- [Security test report](docs/security-test-report.md)
-- [Project progress log](docs/project-progress.md)
+- [Project Overview](docs/project-overview.md)
+- [Network Architecture](docs/network-architecture.md)
+- [Network Segmentation](docs/network-segmentation.md)
+- [Firewall Configuration](docs/firewall-configuration.md)
+- [Suricata IDS/IPS Configuration](docs/ids-ips-configuration.md)
+- [Suricata Installation Audit](docs/suricata-installation-audit.md)
+- [Security Test Report](docs/security-test-report.md)
+- [Project Progress Log](docs/project-progress.md)
+- [Configuration Files and Deployment Notes](configurations/README.md)
+- [Screenshots and Test Evidence](screenshots/README.md)
 
-## Limitations and Next Steps
+## Configuration and Reuse Notes
 
-The lab demonstrates the tested firewall, IDS, and selective HTTP IPS behavior; it is not presented as a fully hardened production deployment.
+The files under `configurations/` are exports of the lab configuration, not universal installation scripts. Interface names, IP addresses, services, and package versions are environment-specific and must be reviewed before reuse.
 
-Remaining portfolio work includes exporting and sanitizing the actual VM configurations, adding screenshots and network diagrams, creating the two missing documentation pages, choosing a license, adding a `.gitignore`, and completing a final repository consistency review. The EVE JSON log also needs a separate integrity review: a full-file `jq` parse encountered an invalid record at one position, although the targeted IPS alert records were successfully extracted and parsed.
+In particular:
 
-Potential technical extensions include broader IPS rule coverage, HTTPS/TLS inspection, and additional controlled segmentation tests. These are future enhancements, not completed features.
+- The nftables configuration begins with `flush ruleset`; applying it replaces the active ruleset. Validate and review it before use, and maintain a recovery path.
+- Both Gateway Netplan files are complementary and should be considered together.
+- The Suricata configuration header identifies the file as generated by Suricata 7.0.3, while the deployed configuration was validated with Suricata 8.0.9. The file was tested in this lab, but this provenance/version note should be retained when reviewing or regenerating it.
+- The generated Emerging Threats ruleset is not included. It is managed separately with `suricata-update`.
+- Do not commit credentials, private keys, packet captures, runtime logs, VM disks, or local backup files.
+
+## Limitations and Future Work
+
+This is an educational, controlled virtual lab, not a production-hardened deployment. The current implementation validates only the documented traffic paths and rules.
+
+Known limitations include:
+
+- NFQUEUE inspection is limited to HTTP on TCP port 80; HTTPS inspection has not been implemented or validated.
+- The custom IPS rule is a narrow demonstration rule, not comprehensive threat prevention.
+- NFQUEUE `bypass` prioritizes availability; when the queue listener is unavailable, matching traffic can continue without Suricata inspection.
+- Gateway memory and swap usage should be monitored during longer inspection sessions and when multiple VMs run concurrently.
+- A full-file `jq` attempt encountered an invalid record in the historical EVE JSON log. Targeted alert records were extracted and parsed successfully; the exact cause of the anomalous record has not been established.
+
+Potential future extensions include broader IPS rule coverage, HTTPS/TLS inspection, further segmentation tests, and investigation of the EVE log anomaly. These are future improvements, not completed features.
 
 ## Disclaimer
 
-This project is intended for educational and defensive cybersecurity purposes. All scanning and security testing were performed against systems in the isolated, authorized virtual lab.
+All scanning and security testing were performed against systems in the controlled lab environment. Do not use the rules or test procedures against systems without explicit authorization.
+
+## License
+
+This repository includes an MIT license for project-authored material. Vendor-derived configuration templates, third-party software, and third-party assets remain subject to their respective licenses where applicable. See [LICENSE](LICENSE) and review upstream terms before redistribution.
