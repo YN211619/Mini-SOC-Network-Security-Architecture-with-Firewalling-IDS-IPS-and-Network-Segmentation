@@ -148,6 +148,7 @@ mini-soc-network-security/
 │       └── tmpfiles-suricata.conf
 │
 ├── screenshots/
+|   ├── README.md
 │   ├── gateway-interfaces.png
 │   ├── server-network-config.png
 │   ├── firewall-rules.png
