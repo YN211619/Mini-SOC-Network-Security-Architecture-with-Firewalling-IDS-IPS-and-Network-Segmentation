@@ -1,0 +1,48 @@
+# macOS and Windows metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+__MACOSX/
+Thumbs.db
+desktop.ini
+
+# Editor and temporary files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Runtime logs and generated traffic captures
+*.log
+fast.log
+eve.json
+stats.log
+*.pcap
+*.pcapng
+
+# Local backups and temporary exports
+*.bak
+*.orig
+*.old
+backups/
+**/backups/
+
+# Virtual machine and installer artifacts
+*.qcow
+*.qcow2
+*.utm/
+*.iso
+
+# Python cache (if helper scripts are added later)
+__pycache__/
+*.py[cod]
